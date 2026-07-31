@@ -11,7 +11,7 @@ Deploy Firecrawl, the open-source API that turns any website into clean, LLM-rea
 - **Scrape, crawl, and extract**: Single-page scraping, full-site crawling, and structured data extraction from unstructured pages.
 - **JavaScript rendering built in**: A dedicated Playwright service handles JS-heavy sites automatically, not an afterthought.
 - **Clean output for LLMs**: Returns markdown, HTML, or structured JSON, ready to feed straight into an LLM context window.
-- **Official Firecrawl images, not a third-party rebuild**: This template uses `ghcr.io/firecrawl/*` images directly from Firecrawl's own registry.
+- **Official Firecrawl code, not a third-party rebuild**: The API and Playwright services run Firecrawl's own official `ghcr.io/firecrawl/*` images. The Postgres queue backend is built from Firecrawl's own source (a published image existed but was found to be stale relative to the pinned API version during testing, building from source avoids that drift).
 - **The full real architecture, not a partial one**: API, Playwright, Redis, RabbitMQ, and a dedicated Postgres queue backend, matching what Firecrawl's own current docker-compose actually requires.
 
 ## How to Use

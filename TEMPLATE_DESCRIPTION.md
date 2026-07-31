@@ -15,7 +15,7 @@ Firecrawl is the open-source API that turns any website into clean markdown, HTM
 
 ## About Hosting Firecrawl Open-Source Software on Railway (Self-Hosted Firecrawl Template)
 
-Self-hosting Firecrawl means your scraping infrastructure, target URLs, and extracted content stay on infrastructure you control, not passed through a third-party API that sees every site you scrape. Railway provisions the complete real Firecrawl stack, API, Playwright rendering, Redis, RabbitMQ, and a dedicated Postgres queue backend, wired together automatically.
+Self-hosting Firecrawl means your scraping infrastructure and extracted content stay on infrastructure you control, not passed through a third party that sees every site you scrape. Railway provisions the complete real Firecrawl stack, wired together automatically.
 
 ## Why Deploy Firecrawl, the Reliable Self-Hosted Alternative on Railway (Railway Free Trial)
 
@@ -45,11 +45,11 @@ Firecrawl needs Redis for its job queue and rate limiting, RabbitMQ as its messa
 
 ### Deployment Dependencies for Managed Firecrawl Service (Web Scraping API)
 
-This template provisions all five real services Firecrawl's own current official docker-compose specifies, wired together over Railway's private network: the API, Playwright rendering, Redis, RabbitMQ, and a dedicated Postgres queue backend. Nothing is simplified away compared to Firecrawl's own reference architecture.
+This template provisions all five real services Firecrawl's own current official docker-compose specifies, wired together over Railway's private network. Nothing is simplified away compared to Firecrawl's own reference architecture.
 
 ### Implementation Details for Firecrawl (Using Firecrawl Official Docker Images)
 
-The template deploys `ghcr.io/firecrawl/firecrawl:2.11.164` for the API (Firecrawl's own official image, not a third-party rebuild), plus Firecrawl's official Playwright and Postgres images pinned by digest (neither publishes numbered version tags upstream). The most popular existing Railway Firecrawl template uses unofficial images and omits RabbitMQ entirely, despite the API container hard-depending on it, the most likely explanation for that template's real-world 75% deploy success rate.
+The template deploys `ghcr.io/firecrawl/firecrawl:2.11.164` for the API (Firecrawl's own official image, not a third-party rebuild) and Firecrawl's official Playwright image pinned by digest (it publishes no numbered version tags upstream). The Postgres queue backend is built from source instead of pulling the published `nuq-postgres` image, confirmed via a real deploy crash that the published image was stale relative to Firecrawl's own current schema, building from source keeps it in sync with the pinned API version the same way Firecrawl's own docker-compose does by default. The most popular existing Railway Firecrawl template uses unofficial images and omits RabbitMQ entirely, despite the API container hard-depending on it, the most likely explanation for that template's real-world 75% deploy success rate.
 
 ## Environment Variables Reference for Firecrawl on Railway
 
