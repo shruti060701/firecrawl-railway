@@ -1,0 +1,8 @@
+FROM ghcr.io/firecrawl/playwright-service@sha256:0f462e0915631c77f9eb8117bbfa75dcce48ac999a6358ba97a262869ae9ace9
+
+# This image has no numbered version tags upstream, only "latest" - pinned
+# by digest instead (verified against the registry at authoring time) for
+# the same reproducibility every other pinned image in this project gets.
+ENV PORT=3000
+
+EXPOSE 3000

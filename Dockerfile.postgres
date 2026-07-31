@@ -1,0 +1,13 @@
+FROM ghcr.io/firecrawl/nuq-postgres@sha256:aed86f62858f29bd971abddcdeb301c12888098d2cf5d33c1ba42b053bc460f6
+
+# This image has no numbered version tags upstream either - pinned by
+# digest for the same reason as Dockerfile.playwright. It's a standard
+# postgres:17 image underneath (with pg_cron and an init script layered
+# on top, confirmed by reading Firecrawl's own Dockerfile source), so it
+# follows the same PGDATA-must-be-a-subdirectory-of-the-volume-mount rule
+# already established elsewhere in this project (Postiz's Temporal
+# database) - a raw volume mount root leaves a lost+found directory that
+# breaks initdb otherwise.
+ENV PGDATA=/var/lib/postgresql/data/pgdata
+
+EXPOSE 5432

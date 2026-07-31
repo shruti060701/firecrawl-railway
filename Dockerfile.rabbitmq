@@ -1,0 +1,12 @@
+FROM rabbitmq:4.3.4-management
+
+# Firecrawl's own docker-compose pins an unversioned "rabbitmq:3-management"
+# tag as a placeholder example. Pinned to the current stable numbered
+# release here instead, matching this project's standing rule of using a
+# real verified version rather than a floating/unspecified one. RabbitMQ's
+# AMQP 0-9-1 wire protocol (what Firecrawl's client actually talks) is
+# stable across major versions; if a future compatibility issue ever
+# surfaces, falling back to a 3.x release is the documented mitigation
+# (see composer checklist).
+EXPOSE 5672
+EXPOSE 15672
