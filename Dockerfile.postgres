@@ -1,13 +1,36 @@
-FROM ghcr.io/firecrawl/nuq-postgres@sha256:aed86f62858f29bd971abddcdeb301c12888098d2cf5d33c1ba42b053bc460f6
+ARG PG_MAJOR=17
+FROM postgres:${PG_MAJOR}
 
-# This image has no numbered version tags upstream either - pinned by
-# digest for the same reason as Dockerfile.playwright. It's a standard
-# postgres:17 image underneath (with pg_cron and an init script layered
-# on top, confirmed by reading Firecrawl's own Dockerfile source), so it
-# follows the same PGDATA-must-be-a-subdirectory-of-the-volume-mount rule
-# already established elsewhere in this project (Postiz's Temporal
-# database) - a raw volume mount root leaves a lost+found directory that
-# breaks initdb otherwise.
+# Built from source instead of pulling ghcr.io/firecrawl/nuq-postgres
+# directly - confirmed via a real deploy crash that the published image's
+# digest was stale relative to Firecrawl's own current schema (missing
+# nuq.queue_crawl_finished, which the pinned api:2.11.164 requires and
+# fails to start without). Firecrawl's own docker-compose always builds
+# this from source alongside the api, which is exactly what keeps them in
+# sync upstream; pulling a separately-published, separately-cadenced image
+# broke that guarantee. Building from source here restores it, replicating
+# Firecrawl's own apps/nuq-postgres/Dockerfile recipe exactly.
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        postgresql-${PG_MAJOR}-cron; \
+    rm -rf /var/lib/apt/lists/*
+
+RUN set -eux; \
+    conf_sample="/usr/share/postgresql/${PG_MAJOR}/postgresql.conf.sample"; \
+    sed -ri "s/^#?shared_preload_libraries\s*=.*/shared_preload_libraries = 'pg_cron'/" "$conf_sample"; \
+    printf "\n# Added for pg_cron\ncron.database_name = 'postgres'\n" >> "$conf_sample"
+
+# PGDATA must be a subdirectory of the volume mount, not the mount root
+# itself - a raw volume mount leaves a lost+found directory that breaks
+# initdb otherwise. Already-established lesson from this project's other
+# raw-Postgres-based templates.
 ENV PGDATA=/var/lib/postgresql/data/pgdata
+
+# nuq.sql pulled directly from firecrawl/firecrawl's apps/nuq-postgres/nuq.sql
+# at authoring time - re-pull this file if re-verifying against a newer
+# api version later, to keep the schema and api code in sync the same way
+# Firecrawl's own compose does by building both from one checkout.
+COPY nuq.sql /docker-entrypoint-initdb.d/010-nuq.sql
 
 EXPOSE 5432
