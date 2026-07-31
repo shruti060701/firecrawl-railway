@@ -22,7 +22,7 @@ Apply these settings in the Railway template composer when generating the templa
 ## 2. Healthcheck Settings
 
 ### `firecrawl` (api service)
-- **Healthcheck Path:** `/` or `/v1/health/liveness` if available in the deployed version, verify the exact live endpoint on first real deploy since this wasn't independently confirmed the way `/api/version`-style endpoints were on other templates in this project. Fall back to no healthcheck (restart-policy-only) if no clean endpoint is confirmed.
+- **Healthcheck Path:** `/`. Confirmed via a real live deploy: returns a genuine `200` with body `{"message":"Firecrawl API","documentation_url":"https://docs.firecrawl.dev"}`, not a Railway fallback. Verified repeatedly across multiple redeploys during testing, not a one-time check.
 - **Healthcheck Timeout:** `120` seconds. This service depends on RabbitMQ and Postgres being healthy first, give it real time before assuming failure.
 
 ### `playwright`, `rabbitmq`, `postgres`
@@ -101,7 +101,6 @@ Follow the same verification pattern already established in this project (Postiz
 - **The most likely cause of the 75% success rate on the existing popular Firecrawl template, confirmed via research, not guessed:** it uses unofficial third-party images (`bonkboykz/*`) and omits RabbitMQ entirely, despite the API container hard-depending on it. This template fixes both.
 - **`railway.toml` deliberately does not exist in this repo:** four services share one repo with four different Dockerfiles. Set Dockerfile Path and healthcheck per-service in the dashboard, never add a `railway.toml` back without scoping it very carefully, since it would apply to all four.
 - **RabbitMQ pinned to a newer major version (4.3.4) than Firecrawl's own compose example (an unversioned "3-management"):** AMQP 0-9-1 protocol compatibility is stable across RabbitMQ major versions, but if a real compatibility issue ever surfaces, falling back to a 3.x tag is the documented mitigation, update `Dockerfile.rabbitmq`.
-- **Firecrawl's healthcheck endpoint was not independently confirmed against a live deploy at authoring time**, unlike most other templates in this project. Verify the real path (`/` vs `/v1/health/liveness` vs something else) on first real deploy and correct the checklist and `Dockerfile`/dashboard setting if wrong.
 
 ---
 
