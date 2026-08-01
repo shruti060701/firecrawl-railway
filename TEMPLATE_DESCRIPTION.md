@@ -15,7 +15,7 @@ Firecrawl is the open-source API that turns any website into clean markdown, HTM
 
 ## About Hosting Firecrawl Open-Source Software on Railway (Self-Hosted Firecrawl Template)
 
-Self-hosting Firecrawl means your scraping infrastructure and extracted content stay on infrastructure you control, not passed through a third party that sees every site you scrape. Railway provisions the complete real Firecrawl stack, wired together automatically.
+Self-hosting Firecrawl means your scraping infrastructure and extracted content stay on infrastructure you control, not passed through a third party that sees every site you scrape. Railway provisions the complete Firecrawl stack, wired together automatically.
 
 ## Why Deploy Firecrawl, the Reliable Self-Hosted Alternative on Railway (Railway Free Trial)
 
@@ -49,7 +49,7 @@ This template provisions all five real services Firecrawl's own current official
 
 ### Implementation Details for Firecrawl (Using Firecrawl Official Docker Images)
 
-The template deploys `ghcr.io/firecrawl/firecrawl:2.11.164` for the API (Firecrawl's own official image, not a third-party rebuild) and Firecrawl's official Playwright image pinned by digest (it publishes no numbered version tags upstream). The Postgres queue backend is built from source instead of pulling the published `nuq-postgres` image, confirmed via a real deploy crash that the published image was stale relative to Firecrawl's own current schema, building from source keeps it in sync with the pinned API version the same way Firecrawl's own docker-compose does by default. The most popular existing Railway Firecrawl template uses unofficial images and omits RabbitMQ entirely, despite the API container hard-depending on it, the most likely explanation for that template's real-world 75% deploy success rate.
+The template deploys `ghcr.io/firecrawl/firecrawl:2.11.164` for the API (Firecrawl's own official image, not a third-party rebuild) and Firecrawl's official Playwright image pinned by digest (no numbered version tags exist upstream). The Postgres queue backend is built from source instead of pulling the published `nuq-postgres` image, confirmed via a real deploy crash that the published image was stale relative to Firecrawl's current schema, building from source keeps it in sync with the pinned API version the way Firecrawl's own docker-compose does by default. The most popular existing Railway Firecrawl template uses unofficial images and omits RabbitMQ entirely despite the API container hard-depending on it, the most likely explanation for that template's real-world 75% deploy success rate.
 
 ## Environment Variables Reference for Firecrawl on Railway
 
@@ -80,7 +80,7 @@ The template deploys `ghcr.io/firecrawl/firecrawl:2.11.164` for the API (Firecra
 
 ## How to Use Firecrawl (the Open-Source Web Scraping API)?
 
-Deploy the template, copy your `BULL_AUTH_KEY`, and send a scrape request to your domain's `/v1/scrape` endpoint with a target URL to get clean markdown back.
+Deploy the template, copy your `BULL_AUTH_KEY`, and send a scrape request to your domain's `/v1/scrape` endpoint to get clean markdown back.
 
 ## How to Self Host Firecrawl on Other VPS Services (Firecrawl Self Hosting Guide)
 
@@ -98,36 +98,30 @@ Run `docker compose build && docker compose up`, or run each service's container
 
 ## Official Pricing of Firecrawl (Firecrawl Pricing)
 
-Firecrawl's core is AGPLv3 licensed and free to self-host, with no credit or request limits. Firecrawl Cloud is a separate managed option starting at $16/month for the Hobby plan.
+Firecrawl's core is AGPLv3 licensed, free to self-host with no credit or request limits. Firecrawl Cloud is a separate managed option starting at $16/month for the Hobby plan.
 
 ## Firecrawl Cloud vs Self Hosted Comparison (Pricing, Features, Costs, and More)
 
-Firecrawl Cloud handles infrastructure and Fire-engine's advanced anti-bot features for a credit-based fee. Self-hosting on Railway gives you the same open-source scraping engine at a flat cost, without Fire-engine's advanced IP-block and robot-detection handling, unavailable to self-hosted instances.
+Firecrawl Cloud handles infrastructure and Fire-engine's advanced anti-bot features for a credit-based fee. Self-hosting on Railway gives you the same open-source engine at a flat cost, without Fire-engine's advanced IP-block and robot-detection handling, unavailable to self-hosted instances.
 
 ### Monthly Cost of Self Hosting Firecrawl on Railway
 
-Typical cost: $15-30/month for all five services together, scaling up with scraping volume and concurrent Playwright pages.
+Typical cost: $15-30/month for all five services, scaling with scraping volume and concurrent Playwright pages.
 
 ### System Requirements for Hosting Firecrawl on a VPS
 
-Minimum: 2 shared vCPU, 4GB RAM total across services. The Playwright service benefits most from extra CPU and memory, browser rendering is the heaviest part of the stack.
+Minimum: 2 shared vCPU, 4GB RAM across services. Playwright benefits most from extra CPU/memory, browser rendering is the heaviest part of the stack.
 
 ## Frequently Asked Questions (FAQs)
 
 ### What is Firecrawl self hosted?
 An open-source API that turns websites into clean markdown or structured data for LLMs, deployed on infrastructure you control instead of Firecrawl Cloud.
 
-### How much does Firecrawl self hosting cost on Railway?
-Typically $15-30/month total for all five services combined, with no per-credit or per-request fees.
-
-### Is Firecrawl free to use?
-Yes, the core is AGPLv3 open source and free to self-host indefinitely. Firecrawl Cloud is a separate paid option starting at $16/month.
-
 ### Does this template require API authentication?
-No, and it can't right now. Firecrawl's own official docs confirm self-hosted instances can't currently configure the Supabase-based auth mode. Put it behind your own auth layer if that matters for your deployment.
+No, it can't right now. Firecrawl's own docs confirm self-hosted instances can't configure the Supabase-based auth mode. Put it behind your own auth layer if that matters for your deployment.
 
 ### Why does this template have 5 services when other Firecrawl templates have fewer?
-Because Firecrawl's current architecture actually requires them. The API container hard-depends on RabbitMQ specifically, missing it is the most likely reason a widely-used alternative Firecrawl template only achieves a 75% deploy success rate.
+Because Firecrawl's current architecture actually requires them. The API container hard-depends on RabbitMQ, missing it is the most likely reason a widely-used alternative template only achieves a 75% deploy success rate.
 
 ### Where can I download Firecrawl?
 Source code is at `github.com/firecrawl/firecrawl`, with Docker images published to `ghcr.io/firecrawl/*`. This template pulls specific verified versions automatically.
