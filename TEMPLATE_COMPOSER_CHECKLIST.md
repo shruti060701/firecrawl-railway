@@ -48,12 +48,12 @@ Apply these settings in the Railway template composer when generating the templa
 | `POSTGRES_HOST` | `${{independent-cat.RAILWAY_PRIVATE_DOMAIN}}` | No | Internal hostname for the dedicated nuq-postgres queue backend. Confirmed live: resolves to `independent-cat.railway.internal`. |
 | `POSTGRES_PORT` | `5432` | No | Port the dedicated Postgres listens on. |
 | `POSTGRES_USER` | `firecrawl` | **Yes** | Username for the dedicated Postgres. Must match the postgres service's own `POSTGRES_USER` exactly, confirmed matching live on both services. |
-| `POSTGRES_PASSWORD` | Literal generated value, **not** `${{secret(32)}}`, see note below | No | Password for the dedicated Postgres. Must match the postgres service's own `POSTGRES_PASSWORD` exactly. |
+| `POSTGRES_PASSWORD` | `${{secret(32)}}` (this is the one service where it generates the real value, `independent-cat` references it, see below) | No | Password for the dedicated Postgres. |
 | `POSTGRES_DB` | `postgres` | **Yes** | Database name. **Must be exactly `postgres`, confirmed via a real deploy crash: `pg_cron` is hardcoded to only work in a database literally named `postgres`** (`cron.database_name = 'postgres'` baked into the image), using any other name silently aborts the entire nuq schema init script, not just the pg_cron extension. Must match the postgres service's own `POSTGRES_DB` exactly. |
 | `USE_DB_AUTHENTICATION` | `false` | **Yes** | Whether Supabase-based API authentication is enabled. **Confirmed via Firecrawl's own official docs that this is currently not configurable for self-hosted instances at all**, do not imply it can be turned on. |
 | `BULL_AUTH_KEY` | Literal generated value, **not** `${{secret(32)}}`, see note below | No | Secures the Bull queue admin dashboard at `/admin/<key>/queues`. Confirmed live and working via a real request returning `200`. Firecrawl's own docs explicitly warn against leaving this at its documented default (`CHANGEME`) on any publicly-reachable deployment. |
 
-**Note on `POSTGRES_PASSWORD` and `BULL_AUTH_KEY`:** both were set as literal, pre-generated values on the live test instance rather than `${{secret(32)}}`, because this project has repeatedly confirmed (9Router, Qdrant, pgvector) that `${{secret()}}` re-evaluates to a *different* value on every CLI read, making it unreliable for anything that needs to match across two services or be verified during ad-hoc testing. For the actual published template, `${{secret(32)}}` is still the right choice, real deployers go through Railway's own one-click deploy resolution, a different code path that resolves it once and stores it consistently, this instability is specific to CLI-based `variable set` outside that flow. `POSTGRES_PASSWORD` still needs the **same** resolved value set explicitly on both `firecrawl-railway` and `independent-cat`, the composer does not auto-sync these the way Railway's own Postgres plugin references would.
+**Note on `POSTGRES_PASSWORD` and `BULL_AUTH_KEY`:** on the live test instance, both were set as literal, pre-generated values rather than `${{secret(32)}}`, because this project has repeatedly confirmed (9Router, Qdrant, pgvector) that `${{secret()}}` re-evaluates to a *different* value on every CLI read, unreliable for ad-hoc testing. For the actual published template, `${{secret(32)}}` is the right choice for `BULL_AUTH_KEY` (only used on one service) and for `firecrawl-railway`'s own `POSTGRES_PASSWORD`. **Critical: do NOT also put `${{secret(32)}}` on `independent-cat`'s `POSTGRES_PASSWORD`, that generates a second, different random value, not the same one.** Instead, reference `firecrawl-railway`'s resolved value directly with `${{firecrawl-railway.POSTGRES_PASSWORD}}`, the same cross-service reference pattern used for `DATABASE_URL` elsewhere in this project. This guarantees the two stay in sync regardless of what the generated value actually is.
 
 ### `poetic-wonder` (playwright) Variables
 
@@ -70,7 +70,7 @@ No custom variables needed, confirmed live: this service has zero application-le
 | Variable | Value | Mark Optional? | Description |
 |----------|-------|-----------------|-------------|
 | `POSTGRES_USER` | `firecrawl` | **Yes** | Must match `firecrawl-railway`'s own `POSTGRES_USER` exactly, confirmed matching live. |
-| `POSTGRES_PASSWORD` | Same literal value as `firecrawl-railway`'s `POSTGRES_PASSWORD` | No | Must match exactly, not independently generated, or the API can't connect. Confirmed matching live. |
+| `POSTGRES_PASSWORD` | `${{firecrawl-railway.POSTGRES_PASSWORD}}` (a cross-service reference, **not** its own `${{secret(32)}}`) | No | Must match `firecrawl-railway`'s value exactly, referencing it directly guarantees this rather than generating a second independent secret. |
 | `POSTGRES_DB` | `postgres` | **Yes** | **Must be exactly `postgres`**, same pg_cron constraint as above. Must match `firecrawl-railway`'s own `POSTGRES_DB` exactly, confirmed matching live. |
 
 ### `Redis` Variables (Railway's standard managed Redis plugin)
@@ -93,7 +93,7 @@ For the actual published template (not ad-hoc CLI testing, see the note in secti
 | Variable | Template Syntax |
 |----------|-----------------|
 | `BULL_AUTH_KEY` | `${{secret(32)}}` |
-| `POSTGRES_PASSWORD` (on both `firecrawl-railway` and `independent-cat`, same value) | `${{secret(32)}}` |
+| `POSTGRES_PASSWORD` (on `firecrawl-railway` only, `independent-cat` references it via `${{firecrawl-railway.POSTGRES_PASSWORD}}` instead) | `${{secret(32)}}` |
 | `REDISPASSWORD` / `REDIS_PASSWORD` | Whatever Railway's plugin already prefilled, verify live, don't assume a length |
 
 ---
